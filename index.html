@@ -2,344 +2,411 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy New Year 2027</title>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Buat Rizka gembuy</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Poppins', sans-serif;
-      background: linear-gradient(135deg, #ffe6ec 0%, #fff5f0 50%, #f9dce6 100%);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow-x: hidden;
-      color: #4a353b;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .screen {
-      display: none;
+    html, body {
       width: 100%;
-      max-width: 420px;
-      min-height: 100vh;
-      padding: 32px 20px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      animation: fadeIn 0.8s ease;
-    }
-    .screen.active { display: flex; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(15px); }
-      to { opacity: 1; transform: translateY(0); }
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: radial-gradient(circle at 50% 35%, #231942 0%, #140f2d 55%, #090614 100%);
+      color: #fff5f7;
     }
 
-    /* --- 1. AMPLOP --- */
-    .envelope-hint {
-      font-family: 'Caveat', cursive;
-      font-size: 1.5rem;
-      color: #b56576;
-      margin-bottom: 24px;
-      text-align: center;
-    }
-    .envelope-wrapper {
-      position: relative;
-      width: 300px;
-      height: 200px;
-      cursor: pointer;
-    }
-    .envelope-back {
-      position: absolute;
+    canvas#fireworks {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      background: #f4b6c2;
-      border-radius: 10px;
-      box-shadow: 0 15px 35px rgba(181, 101, 118, 0.25);
+      pointer-events: none;
+      z-index: 1;
     }
-    .letter-card {
-      position: absolute;
-      left: 15px;
-      right: 15px;
-      bottom: 10px;
-      height: 170px;
-      background: #fffdfb;
-      border-radius: 8px;
-      padding: 20px;
-      text-align: center;
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: center;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 2;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      padding: 14px;
     }
-    .letter-card h2 {
-      font-family: 'Playfair Display', serif;
-      color: #b56576;
-      font-size: 1.35rem;
-      margin-bottom: 6px;
+
+    /* PETUNJUK AWAL */
+    .hint {
+      font-size: clamp(0.85rem, 3.6vw, 1rem);
+      color: #f8d7e3;
+      letter-spacing: 0.4px;
+      margin-bottom: 20px;
+      text-align: center;
+      transition: opacity 0.5s ease;
+      animation: pulse 2s ease-in-out infinite;
     }
-    .letter-card p {
-      font-family: 'Caveat', cursive;
-      font-size: 1.25rem;
-      color: #6d4c55;
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
     }
-    .envelope-front {
+
+    /* AMPLOP */
+    .envelope-wrap {
+      position: relative;
+      width: min(86vw, 310px);
+      height: calc(min(86vw, 310px) * 0.64);
+      cursor: pointer;
+      transition: transform 0.7s ease, opacity 0.7s ease;
+    }
+
+    .envelope-wrap.hide {
+      opacity: 0;
+      transform: translateY(35px) scale(0.92);
+      pointer-events: none;
       position: absolute;
-      bottom: 0;
-      width: 0;
-      height: 0;
-      border-left: 150px solid #f7cad0;
-      border-right: 150px solid #f2b5c4;
-      border-bottom: 110px solid #f9d5dc;
-      border-top: 90px solid transparent;
-      border-radius: 0 0 10px 10px;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: #e8a2b3;
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .env-front {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      overflow: hidden;
       z-index: 3;
       pointer-events: none;
     }
-    .envelope-flap {
+
+    .env-front::before {
+      content: "";
       position: absolute;
-      top: 0;
+      bottom: 0;
+      left: 0;
       width: 0;
       height: 0;
-      border-left: 150px solid transparent;
-      border-right: 150px solid transparent;
-      border-top: 115px solid #e5989b;
-      transform-origin: top;
-      transition: transform 0.7s ease;
-      z-index: 4;
+      border-style: solid;
+      border-width: 100px 160px 100px 160px;
+      border-color: transparent transparent #f3c1cd #f7cfd9;
     }
-    .heart-seal {
+
+    .env-flap {
       position: absolute;
-      top: 90px;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: #df8ea3;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .seal {
+      position: absolute;
+      top: 50%;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate(-50%, -45%);
       width: 48px;
       height: 48px;
-      background: #c9184a;
       border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: white;
+      background: #c9184a;
+      color: #fff;
       font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       z-index: 5;
-      box-shadow: 0 4px 12px rgba(201, 24, 74, 0.4);
-      transition: transform 0.3s ease, opacity 0.4s ease;
+      box-shadow: 0 6px 16px rgba(201, 24, 74, 0.45);
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    .heart-seal:hover { transform: translateX(-50%) scale(1.1); }
-    .envelope-wrapper.open .envelope-flap {
+
+    .envelope-wrap.open .env-flap {
       transform: rotateX(180deg);
       z-index: 1;
     }
-    .envelope-wrapper.open .heart-seal {
+
+    .envelope-wrap.open .seal {
       opacity: 0;
-      pointer-events: none;
-    }
-    .envelope-wrapper.open .letter-card {
-      transform: translateY(-95px);
+      transform: translate(-50%, -45%) scale(0.6);
     }
 
-    /* --- 2. GALERI POLAROID --- */
-    .memories-header {
+    /* KARTU UCAPAN */
+    .card {
+      position: relative;
+      width: min(94vw, 375px);
+      max-height: calc(100dvh - 24px);
+      background: rgba(255, 250, 252, 0.97);
+      color: #3a2330;
+      border-radius: 20px;
+      padding: clamp(16px, 4.5vw, 24px) clamp(14px, 4.5vw, 22px);
       text-align: center;
-      margin-bottom: 28px;
-    }
-    .memories-header h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.8rem;
-      color: #b56576;
-    }
-    .memories-header p {
-      font-family: 'Caveat', cursive;
-      font-size: 1.3rem;
-      color: #7a5862;
-    }
-    .polaroid-list {
-      display: flex;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 214, 224, 0.8);
+      display: none;
       flex-direction: column;
       align-items: center;
-      gap: 28px;
-      width: 100%;
-      margin-bottom: 32px;
+      justify-content: center;
+      gap: clamp(10px, 2.6vw, 14px);
+      animation: cardPop 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .polaroid {
+
+    .card.show {
+      display: flex;
+    }
+
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(28px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .to-label {
+      font-size: clamp(0.7rem, 2.8vw, 0.82rem);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #b54565;
+      font-weight: 600;
+    }
+
+    /* HITUNG MUNDUR */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(5px, 1.8vw, 9px);
+      width: 100%;
+    }
+
+    .time-box {
+      background: #fdf0f4;
+      border: 1px solid #f5cbd7;
+      border-radius: 10px;
+      padding: clamp(7px, 2vw, 10px) 3px;
+    }
+
+    .time-val {
+      display: block;
+      font-size: clamp(1.15rem, 5vw, 1.55rem);
+      font-weight: 700;
+      color: #a4133c;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .time-lbl {
+      display: block;
+      font-size: clamp(0.58rem, 2.3vw, 0.68rem);
+      color: #7a4c59;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .new-year-title {
+      display: none;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.4rem, 6.2vw, 1.9rem);
+      line-height: 1.2;
+      font-weight: 700;
+      color: #b5174b;
+    }
+
+    /* GALERI 3 FOTO */
+    .photo-strip {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .mini-polaroid {
       background: #fff;
-      padding: 12px 12px 26px;
-      border-radius: 4px;
-      width: 82%;
-      max-width: 280px;
-      box-shadow: 0 10px 25px rgba(109, 76, 85, 0.14);
-      text-align: center;
-      transition: transform 0.3s ease;
+      padding: 4px 4px 10px;
+      border-radius: 6px;
+      box-shadow: 0 5px 14px rgba(109, 76, 85, 0.16);
+      border: 1px solid #f4dce3;
+      width: 31%;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
-    .polaroid:nth-child(odd) { transform: rotate(-3deg); }
-    .polaroid:nth-child(even) { transform: rotate(2.5deg); }
-    .polaroid:hover { transform: rotate(0deg) scale(1.03); }
-    .polaroid img {
+
+    .mini-polaroid:nth-child(1) { transform: rotate(-3deg); }
+    .mini-polaroid:nth-child(2) { transform: translateY(-3px) scale(1.03); z-index: 2; }
+    .mini-polaroid:nth-child(3) { transform: rotate(3deg); }
+
+    .mini-polaroid img {
       width: 100%;
-      height: 220px;
+      height: 100%;
       object-fit: cover;
-      border-radius: 2px;
+      border-radius: 4px;
       background: #f5e6ea;
     }
-    .polaroid span {
-      display: block;
-      margin-top: 12px;
-      font-family: 'Caveat', cursive;
-      font-size: 1.35rem;
-      color: #5a3d46;
+
+    .divider {
+      width: 52px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #e07a9a, transparent);
+      border-radius: 2px;
     }
 
-    /* --- 3. SURAT KETIK --- */
-    .paper-letter {
-      background: #fffdfb;
-      padding: 32px 26px;
-      border-radius: 14px;
-      width: 100%;
-      box-shadow: 0 15px 40px rgba(181, 101, 118, 0.18);
-      border: 1px solid #f5dce2;
-      position: relative;
-    }
-    .paper-letter h2 {
-      font-family: 'Playfair Display', serif;
-      color: #b56576;
-      font-size: 1.45rem;
-      margin-bottom: 18px;
-    }
-    #typewriter-text {
-      font-size: 0.95rem;
-      line-height: 1.8;
-      color: #4a353b;
-      white-space: pre-line;
-      min-height: 180px;
+    .message {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(0.8rem, 3.3vw, 0.92rem);
+      line-height: 1.55;
+      color: #462c3a;
     }
 
-    /* --- TOMBOL --- */
-    .btn {
-      margin-top: 24px;
-      background: #c9184a;
-      color: #fff;
-      border: none;
-      padding: 12px 28px;
+    .replay-btn {
+      background: transparent;
+      border: 1px solid #d98aa1;
+      color: #9e2a4c;
+      padding: 6px 16px;
       border-radius: 999px;
-      font-family: 'Poppins', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 500;
+      font-size: clamp(0.72rem, 2.8vw, 0.8rem);
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(201, 24, 74, 0.3);
-      transition: transform 0.2s, background 0.2s;
     }
-    .btn:hover { background: #a4133c; transform: translateY(-2px); }
-    .btn.hidden { opacity: 0; pointer-events: none; }
   </style>
 </head>
 <body>
 
-  <!-- HALAMAN 1: AMPLOP -->
-  <section id="screen-envelope" class="screen active">
-    <p class="envelope-hint">Ketuk segel hatinya ya...</p>
-    <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
-      <div class="envelope-back"></div>
-      <div class="letter-card">
-        <h2>Happy New Year 2027</h2>
-        <p>Ada surat kecil buat kamu</p>
-      </div>
-      <div class="envelope-front"></div>
-      <div class="envelope-flap"></div>
-      <div class="heart-seal">❤</div>
-    </div>
-    <button class="btn hidden" id="btn-to-memories" onclick="goToScreen('screen-memories')">
-      Lihat Kenangan →
-    </button>
-  </section>
+  <canvas id="fireworks"></canvas>
 
-  <!-- HALAMAN 2: GALERI POLAROID -->
-  <section id="screen-memories" class="screen">
-    <div class="memories-header">
-      <h1>Our Moments</h1>
-      <p>Hal-hal kecil yang bikin 2026 berkesan</p>
+  <main class="stage">
+    <p class="hint" id="hint">Ketuk amplop ini ya, Rizka gembuy</p>
+
+    <div class="envelope-wrap" id="envelope" aria-label="Buka amplop ucapan tahun baru">
+      <div class="env-back"></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">&#10084;</div>
     </div>
 
-    <div class="polaroid-list">
-      <!-- Ganti link src="..." dengan foto kamu sendiri -->
-      <div class="polaroid">
-        <img src="https://picsum.photos/seed/newyear1/400/400" alt="Kenangan 1">
-        <span>Momen favorit pertama ✨</span>
-      </div>
-      <div class="polaroid">
-        <img src="https://picsum.photos/seed/newyear2/400/400" alt="Kenangan 2">
-        <span>Ketawa bareng seharian</span>
-      </div>
-      <div class="polaroid">
-        <img src="https://picsum.photos/seed/newyear3/400/400" alt="Kenangan 3">
-        <span>Sampai ketemu di 2027!</span>
-      </div>
-    </div>
+    <section class="card" id="card">
+      <span class="to-label" id="header-label">Menuju 1 Januari 2027</span>
 
-    <button class="btn" onclick="startLetter()">Turn the Page →</button>
-  </section>
+      <div class="countdown-grid" id="countdown-grid">
+        <div class="time-box">
+          <span class="time-val" id="days">00</span>
+          <span class="time-lbl">Hari</span>
+        </div>
+        <div class="time-box">
+          <span class="time-val" id="hours">00</span>
+          <span class="time-lbl">Jam</span>
+        </div>
+        <div class="time-box">
+          <span class="time-val" id="minutes">00</span>
+          <span class="time-lbl">Menit</span>
+        </div>
+        <div class="time-box">
+          <span class="time-val" id="seconds">00</span>
+          <span class="time-lbl">Detik</span>
+        </div>
+      </div>
 
-  <!-- HALAMAN 3: SURAT EFEK KETIK -->
-  <section id="screen-letter" class="screen">
-    <div class="paper-letter">
-      <h2>Happy New Year, My Favorite Person!</h2>
-      <p id="typewriter-text"></p>
-      <button class="btn" onclick="resetAll()">Read Again ↺</button>
-    </div>
-  </section>
+      <h1 class="new-year-title" id="new-year-title">Selamat Tahun Baru, Rizka gembuy</h1>
+
+      <div class="photo-strip">
+        <div class="mini-polaroid">
+          <img src="IMG-20261206-WA0073.jpg" alt="Kenangan 1">
+        </div>
+        <div class="mini-polaroid">
+          <img src="motion_photo_1869482617242363211.jpg" alt="Kenangan 2">
+        </div>
+        <div class="mini-polaroid">
+          <img src="motion_photo_7609681901327674222.jpg" alt="Kenangan 3">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="message">
+        Aku masih senyum sendiri setiap ingat kita hujan-hujanan bareng cari jalan pulang karena banjir habis dari Kopi Kenangan. Terima kasih ya sudah selalu bikin hal sesederhana dan serepot itu jadi kenangan paling hangat buatku. Semoga di tahun 2027 kita terus sehat, bahagia, dan punya lebih banyak cerita seru berdua.
+      </p>
+
+      <button class="replay-btn" id="replay-btn">Tutup Amplop</button>
+    </section>
+  </main>
 
   <script>
-    const letterMessage =
-`Terima kasih sudah menemani hari-hari sepanjang tahun 2026.
+    const TARGET_TIME = new Date(2027, 0, 1, 0, 0, 0).getTime();
 
-Semoga di tahun 2027 ini, semua hal yang kamu semogakan satu per satu terwujud, selalu diberi kesehatan, dan dikelilingi hal-hal baik.
+    const envelope = document.getElementById("envelope");
+    const hint = document.getElementById("hint");
+    const card = document.getElementById("card");
+    const headerLabel = document.getElementById("header-label");
+    const countdownGrid = document.getElementById("countdown-grid");
+    const newYearTitle = document.getElementById("new-year-title");
+    const replayBtn = document.getElementById("replay-btn");
 
-Selamat tahun baru! ❤`;
+    const elDays = document.getElementById("days");
+    const elHours = document.getElementById("hours");
+    const elMinutes = document.getElementById("minutes");
+    const elSeconds = document.getElementById("seconds");
 
-    let typingTimer;
+    let isOpened = false;
+    let isNewYear = false;
+    let fireworkInterval = null;
+    let countdownInterval = null;
 
-    function openEnvelope() {
-      const env = document.getElementById('envelope');
-      if (!env.classList.contains('open')) {
-        env.classList.add('open');
-        setTimeout(() => {
-          document.getElementById('btn-to-memories').classList.remove('hidden');
-        }, 900);
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    const colors = ["#ff758f", "#ffd166", "#fff0f3", "#cdb4db", "#a2d2ff", "#ff9f1c"];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnFirework(x, y, count) {
+      const baseColor = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = Math.random() * 3.8 + 1.4;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.015 + 0.011,
+          size: Math.random() * 2.2 + 1.2,
+          color: Math.random() > 0.35 ? baseColor : colors[Math.floor(Math.random() * colors.length)]
+        });
       }
     }
 
-    function goToScreen(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function launchRandomFirework(big) {
+      const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+      const y = Math.random() * canvas.height * 0.48 + canvas.height * 0.08;
+      spawnFirework(x, y, big ? 44 : 26);
     }
 
-    function startLetter() {
-      goToScreen('screen-letter');
-      const target = document.getElementById('typewriter-text');
-      target.textContent = '';
-      clearInterval(typingTimer);
+    function animateFireworks() {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      let i = 0;
-      typingTimer = setInterval(() => {
-        if (i < letterMessage.length) {
-          target.textContent += letterMessage.charAt(i);
-          i++;
-        } else {
-          clearInterval(typingTimer);
-        }
-      }, 45);
-    }
-
-    function resetAll() {
-      clearInterval(typingTimer);
-      document.getElementById('envelope').classList.remove('open');
-      document.getElementById('btn-to-memories').classList.add('hidden');
-      goToScreen('screen-envelope');
-    }
-  </script>
-</body>
-</html>
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
