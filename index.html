@@ -32,7 +32,7 @@
 
     .stage {
       position: relative;
-      z-index: 2;
+      z-index: 5;
       width: 100%;
       height: 100dvh;
       display: flex;
@@ -42,7 +42,6 @@
       padding: 14px;
     }
 
-    /* PETUNJUK AWAL */
     .hint {
       font-size: clamp(0.85rem, 3.6vw, 1rem);
       color: #f8d7e3;
@@ -58,13 +57,14 @@
       50% { opacity: 1; }
     }
 
-    /* AMPLOP */
     .envelope-wrap {
       position: relative;
+      z-index: 10;
       width: min(86vw, 310px);
       height: calc(min(86vw, 310px) * 0.64);
       cursor: pointer;
       transition: transform 0.7s ease, opacity 0.7s ease;
+      user-select: none;
     }
 
     .envelope-wrap.hide {
@@ -80,6 +80,7 @@
       background: #e8a2b3;
       border-radius: 12px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
     }
 
     .env-front {
@@ -116,6 +117,7 @@
       z-index: 4;
       border-top-left-radius: 12px;
       border-top-right-radius: 12px;
+      pointer-events: none;
     }
 
     .seal {
@@ -135,6 +137,7 @@
       z-index: 5;
       box-shadow: 0 6px 16px rgba(201, 24, 74, 0.45);
       transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
     }
 
     .envelope-wrap.open .env-flap {
@@ -147,9 +150,9 @@
       transform: translate(-50%, -45%) scale(0.6);
     }
 
-    /* KARTU UCAPAN */
     .card {
       position: relative;
+      z-index: 10;
       width: min(94vw, 375px);
       max-height: calc(100dvh - 24px);
       background: rgba(255, 250, 252, 0.97);
@@ -184,7 +187,6 @@
       font-weight: 600;
     }
 
-    /* HITUNG MUNDUR */
     .countdown-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -226,7 +228,6 @@
       color: #b5174b;
     }
 
-    /* GALERI 3 FOTO */
     .photo-strip {
       display: flex;
       gap: 8px;
@@ -292,7 +293,7 @@
   <main class="stage">
     <p class="hint" id="hint">Ketuk amplop ini ya, Rizka gembuy</p>
 
-    <div class="envelope-wrap" id="envelope" aria-label="Buka amplop ucapan tahun baru">
+    <div class="envelope-wrap" id="envelope" onclick="bukaAmplop()" aria-label="Buka amplop ucapan tahun baru">
       <div class="env-back"></div>
       <div class="env-front"></div>
       <div class="env-flap"></div>
@@ -341,7 +342,7 @@
         Aku masih senyum sendiri setiap ingat kita hujan-hujanan bareng cari jalan pulang karena banjir habis dari Kopi Kenangan. Terima kasih ya sudah selalu bikin hal sesederhana dan serepot itu jadi kenangan paling hangat buatku. Semoga di tahun 2027 kita terus sehat, bahagia, dan punya lebih banyak cerita seru berdua.
       </p>
 
-      <button class="replay-btn" id="replay-btn">Tutup Amplop</button>
+      <button class="replay-btn" id="replay-btn" onclick="tutupAmplop()">Tutup Amplop</button>
     </section>
   </main>
 
@@ -354,7 +355,6 @@
     const headerLabel = document.getElementById("header-label");
     const countdownGrid = document.getElementById("countdown-grid");
     const newYearTitle = document.getElementById("new-year-title");
-    const replayBtn = document.getElementById("replay-btn");
 
     const elDays = document.getElementById("days");
     const elHours = document.getElementById("hours");
@@ -410,3 +410,101 @@
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateFireworks);
+    }
+    animateFireworks();
+
+    function startFireworks(celebrationMode) {
+      if (fireworkInterval) clearInterval(fireworkInterval);
+      launchRandomFirework(celebrationMode);
+      if (celebrationMode) {
+        setTimeout(() => launchRandomFirework(true), 220);
+        setTimeout(() => launchRandomFirework(true), 460);
+      }
+      fireworkInterval = setInterval(() => {
+        launchRandomFirework(celebrationMode);
+        if (celebrationMode && Math.random() > 0.35) {
+          setTimeout(() => launchRandomFirework(true), 180);
+        }
+      }, celebrationMode ? 520 : 1250);
+    }
+
+    function stopFireworks() {
+      if (fireworkInterval) {
+        clearInterval(fireworkInterval);
+        fireworkInterval = null;
+      }
+    }
+
+    function pad(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function updateCountdown() {
+      const diff = TARGET_TIME - Date.now();
+
+      if (diff <= 0) {
+        if (!isNewYear) {
+          isNewYear = true;
+          countdownGrid.style.display = "none";
+          headerLabel.textContent = "1 Januari 2027";
+          newYearTitle.style.display = "block";
+          if (isOpened) startFireworks(true);
+        }
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      elDays.textContent = pad(days);
+      elHours.textContent = pad(hours);
+      elMinutes.textContent = pad(minutes);
+      elSeconds.textContent = pad(seconds);
+    }
+
+    function bukaAmplop() {
+      if (isOpened) return;
+      isOpened = true;
+      hint.style.opacity = "0";
+      envelope.classList.add("open");
+
+      setTimeout(() => {
+        envelope.classList.add("hide");
+        card.classList.add("show");
+        updateCountdown();
+        if (!countdownInterval) {
+          countdownInterval = setInterval(updateCountdown, 1000);
+        }
+        startFireworks(isNewYear);
+      }, 650);
+    }
+
+    function tutupAmplop() {
+      isOpened = false;
+      stopFireworks();
+      card.classList.remove("show");
+      envelope.classList.remove("hide", "open");
+      hint.style.opacity = "1";
+    }
+  </script>
+</body>
+</html>
