@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ffe6ec 0%, #fff5f0 50%, #f9dce6 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      color: #4a353b;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      padding: 32px 20px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.8s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- 1. AMPLOP --- */
+    .envelope-hint {
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      color: #b56576;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .envelope-wrapper {
+      position: relative;
+      width: 300px;
+      height: 200px;
+      cursor: pointer;
+    }
+    .envelope-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #f4b6c2;
+      border-radius: 10px;
+      box-shadow: 0 15px 35px rgba(181, 101, 118, 0.25);
+    }
+    .letter-card {
+      position: absolute;
+      left: 15px;
+      right: 15px;
+      bottom: 10px;
+      height: 170px;
+      background: #fffdfb;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .letter-card h2 {
+      font-family: 'Playfair Display', serif;
+      color: #b56576;
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+    .letter-card p {
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      color: #6d4c55;
+    }
+    .envelope-front {
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid #f7cad0;
+      border-right: 150px solid #f2b5c4;
+      border-bottom: 110px solid #f9d5dc;
+      border-top: 90px solid transparent;
+      border-radius: 0 0 10px 10px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 115px solid #e5989b;
+      transform-origin: top;
+      transition: transform 0.7s ease;
+      z-index: 4;
+    }
+    .heart-seal {
+      position: absolute;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      background: #c9184a;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 22px;
+      z-index: 5;
+      box-shadow: 0 4px 12px rgba(201, 24, 74, 0.4);
+      transition: transform 0.3s ease, opacity 0.4s ease;
+    }
+    .heart-seal:hover { transform: translateX(-50%) scale(1.1); }
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .envelope-wrapper.open .heart-seal {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .envelope-wrapper.open .letter-card {
+      transform: translateY(-95px);
+    }
+
+    /* --- 2. GALERI POLAROID --- */
+    .memories-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .memories-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: #b56576;
+    }
+    .memories-header p {
+      font-family: 'Caveat', cursive;
+      font-size: 1.3rem;
+      color: #7a5862;
+    }
+    .polaroid-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      width: 100%;
+      margin-bottom: 32px;
+    }
+    .polaroid {
+      background: #fff;
+      padding: 12px 12px 26px;
+      border-radius: 4px;
+      width: 82%;
+      max-width: 280px;
+      box-shadow: 0 10px 25px rgba(109, 76, 85, 0.14);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .polaroid:nth-child(odd) { transform: rotate(-3deg); }
+    .polaroid:nth-child(even) { transform: rotate(2.5deg); }
+    .polaroid:hover { transform: rotate(0deg) scale(1.03); }
+    .polaroid img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 2px;
+      background: #f5e6ea;
+    }
+    .polaroid span {
+      display: block;
+      margin-top: 12px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      color: #5a3d46;
+    }
+
+    /* --- 3. SURAT KETIK --- */
+    .paper-letter {
+      background: #fffdfb;
+      padding: 32px 26px;
+      border-radius: 14px;
+      width: 100%;
+      box-shadow: 0 15px 40px rgba(181, 101, 118, 0.18);
+      border: 1px solid #f5dce2;
+      position: relative;
+    }
+    .paper-letter h2 {
+      font-family: 'Playfair Display', serif;
+      color: #b56576;
+      font-size: 1.45rem;
+      margin-bottom: 18px;
+    }
+    #typewriter-text {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: #4a353b;
+      white-space: pre-line;
+      min-height: 180px;
+    }
+
+    /* --- TOMBOL --- */
+    .btn {
+      margin-top: 24px;
+      background: #c9184a;
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(201, 24, 74, 0.3);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .btn:hover { background: #a4133c; transform: translateY(-2px); }
+    .btn.hidden { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN 1: AMPLOP -->
+  <section id="screen-envelope" class="screen active">
+    <p class="envelope-hint">Ketuk segel hatinya ya...</p>
+    <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+      <div class="envelope-back"></div>
+      <div class="letter-card">
+        <h2>Happy New Year 2027</h2>
+        <p>Ada surat kecil buat kamu</p>
+      </div>
+      <div class="envelope-front"></div>
+      <div class="envelope-flap"></div>
+      <div class="heart-seal">❤</div>
+    </div>
+    <button class="btn hidden" id="btn-to-memories" onclick="goToScreen('screen-memories')">
+      Lihat Kenangan →
+    </button>
+  </section>
+
+  <!-- HALAMAN 2: GALERI POLAROID -->
+  <section id="screen-memories" class="screen">
+    <div class="memories-header">
+      <h1>Our Moments</h1>
+      <p>Hal-hal kecil yang bikin 2026 berkesan</p>
+    </div>
+
+    <div class="polaroid-list">
+      <!-- Ganti link src="..." dengan foto kamu sendiri -->
+      <div class="polaroid">
+        <img src="https://picsum.photos/seed/newyear1/400/400" alt="Kenangan 1">
+        <span>Momen favorit pertama ✨</span>
+      </div>
+      <div class="polaroid">
+        <img src="https://picsum.photos/seed/newyear2/400/400" alt="Kenangan 2">
+        <span>Ketawa bareng seharian</span>
+      </div>
+      <div class="polaroid">
+        <img src="https://picsum.photos/seed/newyear3/400/400" alt="Kenangan 3">
+        <span>Sampai ketemu di 2027!</span>
+      </div>
+    </div>
+
+    <button class="btn" onclick="startLetter()">Turn the Page →</button>
+  </section>
+
+  <!-- HALAMAN 3: SURAT EFEK KETIK -->
+  <section id="screen-letter" class="screen">
+    <div class="paper-letter">
+      <h2>Happy New Year, My Favorite Person!</h2>
+      <p id="typewriter-text"></p>
+      <button class="btn" onclick="resetAll()">Read Again ↺</button>
+    </div>
+  </section>
+
+  <script>
+    const letterMessage =
+`Terima kasih sudah menemani hari-hari sepanjang tahun 2026.
+
+Semoga di tahun 2027 ini, semua hal yang kamu semogakan satu per satu terwujud, selalu diberi kesehatan, dan dikelilingi hal-hal baik.
+
+Selamat tahun baru! ❤`;
+
+    let typingTimer;
+
+    function openEnvelope() {
+      const env = document.getElementById('envelope');
+      if (!env.classList.contains('open')) {
+        env.classList.add('open');
+        setTimeout(() => {
+          document.getElementById('btn-to-memories').classList.remove('hidden');
+        }, 900);
+      }
+    }
+
+    function goToScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startLetter() {
+      goToScreen('screen-letter');
+      const target = document.getElementById('typewriter-text');
+      target.textContent = '';
+      clearInterval(typingTimer);
+
+      let i = 0;
+      typingTimer = setInterval(() => {
+        if (i < letterMessage.length) {
+          target.textContent += letterMessage.charAt(i);
+          i++;
+        } else {
+          clearInterval(typingTimer);
+        }
+      }, 45);
+    }
+
+    function resetAll() {
+      clearInterval(typingTimer);
+      document.getElementById('envelope').classList.remove('open');
+      document.getElementById('btn-to-memories').classList.add('hidden');
+      goToScreen('screen-envelope');
+    }
+  </script>
+</body>
+</html>
